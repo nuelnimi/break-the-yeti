@@ -285,3 +285,22 @@ export async function readFeed(limit = 12): Promise<FeedItem[]> {
     };
   });
 }
+
+// === Starter gas ===
+
+const STARTER = 70_000_000n;
+/** Kept back, so giving strangers gas can never stop the Yeti from trading. */
+const RESERVE = 700_000_000n;
+
+/** Sends a new practice wallet enough testnet SUI to make its first vault. False if there is none to spare. */
+export async function giveStarter(to: string) {
+  const { balance } = await client.getBalance({ owner: D.agent });
+  if (BigInt(balance.balance) < RESERVE + STARTER) return false;
+  const tx = new Transaction();
+  tx.setSender(D.agent);
+  tx.moveCall({ target: "0x2::balance::send_funds", typeArguments: ["0x2::sui::SUI"], arguments: [tx.balance({ balance: STARTER }), tx.pure.address(to)] });
+  const result = await agent().executeTransaction(tx);
+  if (!result.Transaction) throw new Error("The starter transaction failed");
+  await client.waitForTransaction({ digest: result.Transaction.digest, timeout: 15_000 });
+  return true;
+}

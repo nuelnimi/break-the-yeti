@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm build:kit && next build",
+    "build:kit": "node scripts/kit.mjs",
     "start": "next start",
     "deploy:cloudflare": "./scripts/deploy.sh",
     "typecheck": "tsc --noEmit",
@@ -15,8 +16,10 @@
     "verify": "tsx scripts/verify.ts",
     "test": "tsx --conditions=react-server --test tests/*.test.ts",
     "test:move": "cd move/yeti_leash && sui move test",
+    "test:example": "cd examples/treasury && sui move test",
     "test:receipt": "./proofs/check.sh",
     "prove": "tsx --conditions=react-server scripts/prove.ts",
+    "prove:product": "tsx scripts/product.ts",
     "demo:guarded": "tsx --conditions=react-server scripts/example.ts"
   },
   "devDependencies": {
@@ -26,6 +29,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
@@ -33,7 +37,11 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@kunalabs-io/sui-snap-wallet": "^0.5.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@mysten/slush-wallet": "^2.0.6",
     "@mysten/sui": "^3.2.0",
+    "@mysten/wallet-standard": "^0.23.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "groq-sdk": "^1.6.0",
@@ -44,6 +52,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
   }
 }

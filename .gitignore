@@ -11,3 +11,5 @@ next-env.d.ts
 out
 .wrangler
 .dev.vars*
+dist
+public/yeti-leash.tgz

@@ -1,0 +1,14 @@
+{
+  "name": "yeti-leash",
+  "version": "0.1.0",
+  "description": "Give an AI agent a spending limit that Sui enforces. TypeScript kit and MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:nuelnimi/break-the-yeti",
+  "bin": { "yeti-leash": "dist/mcp.js" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md"],
+  "engines": { "node": ">=20" },
+  "peerDependencies": { "@mysten/sui": "^3.2.0" },
+  "peerDependenciesMeta": { "@mysten/sui": { "optional": true } }
+}

@@ -24,6 +24,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "yeti-leash": [
+        "./packages/yeti-leash/src/index.ts"
       ]
     },
     "allowJs": true
@@ -39,6 +42,8 @@
     "node_modules",
     "move",
     "proofs",
-    "worker"
+    "worker",
+    "examples",
+    "**/dist"
   ]
 }

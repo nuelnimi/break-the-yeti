@@ -1,0 +1,9 @@
+[package]
+name = "treasury"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+# Outside this repo, use:
+# yeti_leash = { git = "https://github.com/nuelnimi/break-the-yeti.git", subdir = "move/yeti_leash", rev = "main" }
+yeti_leash = { local = "../../move/yeti_leash" }

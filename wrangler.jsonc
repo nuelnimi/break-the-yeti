@@ -4,8 +4,8 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Pages are plain files. Only /api runs code.
-  "assets": { "directory": "out", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "404-page" },
+  // Pages are plain files. Only /api and /mcp run code.
+  "assets": { "directory": "out", "binding": "ASSETS", "run_worker_first": ["/api/*", "/mcp"], "not_found_handling": "404-page" },
   "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }],
   "alias": { "server-only": "./worker/empty.ts" },

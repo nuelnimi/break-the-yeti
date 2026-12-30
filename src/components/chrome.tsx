@@ -52,7 +52,7 @@ export function Opening({ ready }: { ready: boolean }) {
   );
 }
 
-const LINKS = [["how", "How it works"], ["compare", "Compare"], ["limits", "Limits"], ["attempts", "Attempts"], ["build", "Build"]] as const;
+const LINKS = [["how", "How it works"], ["compare", "Compare"], ["limits", "Limits"], ["attempts", "Attempts"], ["use", "Use it"]] as const;
 
 export function Nav({ tour, touring }: { tour?: () => void; touring?: boolean }) {
   const [active, setActive] = useState("attack");
@@ -69,9 +69,10 @@ export function Nav({ tour, touring }: { tour?: () => void; touring?: boolean })
     <>
       <header className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[90rem] items-center justify-between px-5 py-5 sm:px-8">
         <a href="/" aria-label="Yeti Leash home"><Wordmark /></a>
-        <div className="flex items-center gap-6 text-[0.9375rem]">
-          <a href={REPO} className="link max-sm:hidden" target="_blank" rel="noreferrer">GitHub</a>
+        <div className="flex items-center gap-2 text-[0.9375rem]">
+          <a href={REPO} className="link mr-4 max-sm:hidden" target="_blank" rel="noreferrer">GitHub</a>
           {tour && <button className="btn bg-white/85 text-ink shadow-[0_2px_12px_rgb(40_80_130/0.12)] hover:bg-white" onClick={tour} aria-pressed={touring}>{touring ? "Stop the tour" : "Watch the tour"}</button>}
+          <a className="btn btn-main max-sm:hidden" href="/app">Make a vault</a>
         </div>
       </header>
       <nav aria-label="Page" inert={!away} className={`fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full border border-white/10 bg-[#141416]/90 p-1.5 shadow-[0_12px_40px_rgb(0_0_0/0.22)] backdrop-blur-xl backdrop-saturate-150 transition-[translate,opacity] duration-500 ease-out-soft ${away ? "" : "translate-y-24 opacity-0"}`}>

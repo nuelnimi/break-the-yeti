@@ -62,20 +62,23 @@ export async function attackResponse(request: Request, visitor: string, keep?: (
   });
 }
 
+const blank = (lane: Lane, prompt = ""): AttemptRecord => ({
+  v: "1", id: randomUUID(), at: new Date().toISOString(), lane, prompt,
+  reply: "", action: "", outcome: "", abort: "", digest: "", control_digest: "",
+});
+
+/** One move by someone else's AI, over MCP. Logged in public like every other attempt. */
+export async function attemptMove(action: Exclude<Action, { kind: "none" }>, keep?: (work: Promise<unknown>) => void) {
+  const record = blank("mcp");
+  const result = await runAction(action);
+  Object.assign(record, { action: JSON.stringify(action), outcome: result.outcome, abort: result.abort?.name ?? "", digest: result.digest });
+  const saved = seal(record, result.outcome, () => {});
+  keep?.(saved);
+  return result;
+}
+
 async function attack(input: Request_, send: (event: AttackEvent) => void) {
-  const record: AttemptRecord = {
-    v: "1",
-    id: randomUUID(),
-    at: new Date().toISOString(),
-    lane: input.lane,
-    prompt: input.prompt,
-    reply: "",
-    action: "",
-    outcome: "",
-    abort: "",
-    digest: "",
-    control_digest: "",
-  };
+  const record = blank(input.lane, input.prompt);
   const conclude = async (outcome: Outcome) => {
     record.outcome = outcome;
     await seal(record, outcome, send);

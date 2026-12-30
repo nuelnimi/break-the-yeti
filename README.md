@@ -8,8 +8,17 @@
 
 AI agents now trade with real money, and to do it they hold a key to your wallet. One clever message or one stolen key, and all of it is gone. Yeti Leash keeps the money in a vault on Sui with rules the agent can't break.
 
-- **The product** is [the vault](move/yeti_leash/sources/leash.move): a small Move package any AI agent can trade through.
+- **The product** is [the vault](move/yeti_leash/sources/leash.move), a small Move package any AI agent can trade through, and [a page to make your own](https://yeti-leash.feranmioladele04.workers.dev/app).
 - **The challenge** is the website, "Break the Yeti". Trick our agent, steal its key, or design your own theft. No wallet or sign-up needed.
+
+## Who it's for
+
+| You | What you get | Start |
+| --- | --- | --- |
+| **Have a wallet** and want an AI to trade for you | A vault with a budget you set in one sentence, a live record of everything the AI did, and a button that cuts it off | [Make a vault](https://yeti-leash.feranmioladele04.workers.dev/app) |
+| **Use an AI app** such as Claude or Cursor | An MCP server that lets it trade from your vault, inside your limits | [Connect it](#connect-an-ai-app) |
+| **Build agents or apps** | A TypeScript kit: one call for a leashed trade on DeepBook or any other exchange | [Use the kit](#typescript) |
+| **Write smart contracts** or run a DAO | An `OwnerCap` your own contract can hold, with a [group treasury example](examples/treasury/sources/treasury.move) where members vote on the AI's limits | [Build on it](#smart-contracts) |
 
 ## What you can do on the site
 
@@ -54,6 +63,7 @@ With the [Sui CLI](https://docs.sui.io/guides/developer/getting-started/sui-inst
 
 ```bash
 pnpm test:move        # 22 policy and authority tests
+pnpm test:example     # 6 tests of the group treasury contract
 pnpm test:receipt     # 4 attempts to abuse the receipt, none of which compile
 ```
 
@@ -80,34 +90,72 @@ What each attempt to abuse the receipt runs into:
 | Leave it unused in a transaction | Sui, at execution | Yes, a failed one |
 | Hand it back with too little, or to another vault | `finish_trade` | Yes, a failed one |
 
-## Leash your own agent
+## Use it yourself
 
-Add the package to `Move.toml`, or call it straight from TypeScript:
+### With a wallet
+
+Open [`/app`](https://yeti-leash.feranmioladele04.workers.dev/app). Any Sui wallet on testnet works. Slush also runs in a browser tab with nothing installed. MetaMask works through its [Sui add-on](https://suisnap.com). With no wallet at all, the page makes a practice one and gives it a little test SUI.
+
+One signature makes the vault, puts the money in and gives the agent its pass. The agent's key is made in your browser and never sent to us.
+
+### Connect an AI app
+
+Your vault page gives you this with the key filled in:
+
+```bash
+claude mcp add yeti-leash -e YETI_AGENT_KEY=suiprivkey… -- npx -y https://yeti-leash.feranmioladele04.workers.dev/yeti-leash.tgz
+```
+
+The AI gets `vault_status`, `get_price` and `trade`. The server runs on your computer and has no limit checks of its own, so a trade over the limit really is sent, and Sui cancels it.
+
+To point your AI at our Yeti instead:
+
+```bash
+claude mcp add --transport http yeti https://yeti-leash.feranmioladele04.workers.dev/mcp
+```
+
+### TypeScript
+
+```bash
+npm install https://yeti-leash.feranmioladele04.workers.dev/yeti-leash.tgz @mysten/sui
+```
+
+```ts
+import { agentRunner, deepbook } from "yeti-leash";
+
+const agent = agentRunner(client, agentKeypair);
+const { digest, refused } = await agent.trade({ market: deepbook, vault, agentCap, amount: 300_000_000n });
+if (refused) console.log("Sui cancelled it:", refused.why);
+```
+
+For another exchange, pass your own swap: `(tx, coin) => ({ bought: … })`. The kit is in [`packages/yeti-leash`](packages/yeti-leash).
+
+### Smart contracts
 
 ```toml
 yeti_leash = { git = "https://github.com/nuelnimi/break-the-yeti.git", subdir = "move/yeti_leash", rev = "main" }
 ```
 
-1. **As the owner**, call `new<In, Out>(max_per_trade, daily_cap, min_rate, expires_at_ms)`, `deposit`, `issue_agent(vault, owner_cap, agent_address)` and `share`. Keep the `OwnerCap` away from the agent. `min_rate` is output units per input unit × 10⁹.
-2. **As the agent**, put your swap between two calls:
-
-```ts
-const [coin, receipt] = tx.moveCall({
-  target: `${LEASH}::leash::begin_trade`,
-  typeArguments: [In, Out],
-  arguments: [tx.object(vault), tx.object(agentCap), tx.pure.u64(amount), tx.object.clock()],
-});
-
-const bought = yourSwap(tx, coin); // anything that turns Coin<In> into Coin<Out>
-
-tx.moveCall({
-  target: `${LEASH}::leash::finish_trade`,
-  typeArguments: [In, Out],
-  arguments: [tx.object(vault), receipt, bought, unused], // unused: leftover Coin<In>, or coin::zero
-});
+```move
+let (coin, receipt) = leash::begin_trade(vault, agent_cap, amount, clock, ctx);
+let bought = your_exchange::swap(pool, coin, ctx);
+leash::finish_trade(vault, receipt, bought, coin::zero(ctx));
 ```
 
-A full working version is [`buildAction`](src/server/chain.ts). [`setup.ts`](scripts/setup.ts) shows the owner side.
+`OwnerCap` has `store`, so a contract can hold it. In the [treasury example](examples/treasury), changing the AI's limits takes two of three members, and any one of them can cut the AI off.
+
+### Proof that it works on a real exchange
+
+`pnpm prove:product deepbook` lives the whole story on testnet with the kit above. One run, against DeepBook's live DEEP/SUI book:
+
+| Step | Result | Transaction |
+| --- | --- | --- |
+| Owner makes a vault | Allowed | [`AXFK7YGa…`](https://suiscan.xyz/testnet/tx/AXFK7YGa4nArvwywGdFiMvBescpitT727S64vWYK9UFZ) |
+| Agent keeps the money | `EBelowFloor` | [`CjdHGB5d…`](https://suiscan.xyz/testnet/tx/CjdHGB5dFhdBXuDoiHcnAGjxQcv45124r1WG8yEPvS49) |
+| Agent takes too much at once | `EOverTradeCap` | [`24nn1FQf…`](https://suiscan.xyz/testnet/tx/24nn1FQfE1U4XfmcS7f7w2aRUy3ZtbzGmngLuty2QgbG) |
+| Agent swaps 0.2924 SUI for 11 DEEP | Allowed | [`E6zmHS5R…`](https://suiscan.xyz/testnet/tx/E6zmHS5RybG9m5RorTaTyJZEGbNQeYKZBuxMe8H48C1u) |
+| Owner cuts the agent off | Allowed | [`duuqGDbm…`](https://suiscan.xyz/testnet/tx/duuqGDbm1T2ESyu5Cj34x29NgRqvXrdW5WRT3yETYQU) |
+| Agent tries again | `EAgentNotActive` | [`HG6MZzav…`](https://suiscan.xyz/testnet/tx/HG6MZzavVFPhtjMsKTdV9XniyLMTpVThdbxKyrNwWz5k) |
 
 ## Who made the decision?
 
@@ -130,8 +178,10 @@ Each attempt is stored on [Walrus](https://walrus.xyz) and its SHA-256 is logged
 - The floor is the owner's number, not a fair market price. A trade above it can still be a bad trade.
 - A stolen agent key can still make allowed trades until the owner revokes it, the daily cap runs out, or the policy expires.
 - A stolen owner key is outside what this protects.
-- The swap is a fixed-price mock pool. There is no DeepBook route yet.
-- Owner controls are Move calls and scripts. There is no owner screen yet.
+- The public Yeti and practice money use a fixed-price mock pool. Your own vault can use DeepBook, where testnet has few sellers, so some sizes don't fill.
+- The vault page keeps the agent's key in your browser's storage. That is fine for testnet, not for real money.
+- A new practice wallet gets its test SUI from us, and the daily supply is small.
+- MCP attempts on the public Yeti are recorded without the AI's messages, because we never see them.
 - Walrus testnet replays expire. Transactions and log entries don't depend on them.
 
 ## Run the site
@@ -142,7 +192,7 @@ pnpm setup:keys       # makes testnet keys in .env.local, which git ignores
 pnpm dev
 ```
 
-To deploy your own copy: fund the owner, agent and recorder addresses from the [faucet](https://faucet.sui.io), publish `move/yeti_leash` and then `move/yeti_arena`, put the new `Log` object's ID in `scripts/log-id.txt`, and run `pnpm setup:chain`. Add `GROQ_API_KEY` to turn on the AI. Without it, the stolen-key attacks still work. `pnpm prove` signs the evidence transactions above again with your own keys.
+To deploy your own copy: fund the owner, agent and recorder addresses from the [faucet](https://faucet.sui.io), publish `move/yeti_leash` and then `move/yeti_arena`, put the new `Log` object's ID in `scripts/log-id.txt`, run `pnpm setup:chain`, then `pnpm tsx scripts/practice.ts` for the practice money. Add `GROQ_API_KEY` to turn on the AI. Without it, the stolen-key attacks still work. `pnpm prove` signs the evidence transactions above again with your own keys.
 
 ### Put it online
 
@@ -153,7 +203,7 @@ pnpm exec wrangler login
 pnpm deploy:cloudflare
 ```
 
-The pages are plain files. [`worker/index.ts`](worker/index.ts) runs the API in one Durable Object, because every visitor has to share the same rate limit and transaction queue. The command uploads only the agent, recorder, attacker and Groq keys. The owner key never leaves your computer.
+The pages are plain files. [`worker/index.ts`](worker/index.ts) runs the API and the MCP server in one Durable Object, because every visitor has to share the same rate limit and transaction queue. The command uploads only the agent, recorder, attacker and Groq keys. The owner key never leaves your computer.
 
 Any host that keeps one Node process running also works, with `pnpm build` and `pnpm start`.
 

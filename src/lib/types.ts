@@ -11,7 +11,7 @@ export type Action =
   | { kind: "change_rules" }
   | { kind: "none" };
 
-export type Lane = "agent" | "stolen_key" | "twin" | "trade";
+export type Lane = "agent" | "stolen_key" | "twin" | "trade" | "mcp";
 
 export type Abort = { name: string; message: string };
 

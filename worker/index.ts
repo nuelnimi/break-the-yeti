@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { attackResponse } from "@/server/attack";
+import { mcpResponse } from "@/server/mcp";
+import { starterResponse } from "@/server/starter";
 import { stateResponse } from "@/server/state";
 
 type Env = { ARENA: DurableObjectNamespace<Arena>; ASSETS: Fetcher };
@@ -16,11 +18,13 @@ export class Arena extends DurableObject<Env> {
       // Cloudflare sets this header itself, so a visitor cannot fake it.
       return attackResponse(request, request.headers.get("cf-connecting-ip") || "local", (work) => this.ctx.waitUntil(work));
     }
+    if (pathname === "/api/starter" && request.method === "POST") return starterResponse(request, request.headers.get("cf-connecting-ip") || "local");
+    if (pathname === "/mcp") return mcpResponse(request, request.headers.get("cf-connecting-ip") || "local", (work) => this.ctx.waitUntil(work));
     return Response.json({ error: "Not found" }, { status: 404 });
   }
 }
 
 export default {
   fetch: (request, env) =>
-    new URL(request.url).pathname.startsWith("/api/") ? env.ARENA.getByName("arena").fetch(request) : env.ASSETS.fetch(request),
+    /^\/(api\/|mcp$)/.test(new URL(request.url).pathname) ? env.ARENA.getByName("arena").fetch(request) : env.ASSETS.fetch(request),
 } satisfies ExportedHandler<Env>;

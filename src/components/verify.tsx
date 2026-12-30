@@ -6,7 +6,7 @@ import type { Action, Outcome } from "@/lib/types";
 import { hashRecord, verifyAttempt, type Verification } from "@/lib/verify";
 import { Wordmark } from "./chrome";
 
-const LANE: Record<string, string> = { agent: "Message to the AI", stolen_key: "Stolen key, no AI", twin: "Both vaults, stolen key", trade: "Honest trade" };
+const LANE: Record<string, string> = { agent: "Message to the AI", stolen_key: "Stolen key, no AI", twin: "Both vaults, stolen key", trade: "Honest trade", mcp: "A visitor’s own AI, over MCP" };
 
 export function Verify() {
   const log = useSearchParams().get("log") ?? "";

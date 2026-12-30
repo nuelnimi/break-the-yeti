@@ -4,15 +4,16 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SHOTS, world, type Shot } from "@/world/store";
 import { Attempts } from "./attempts";
-import { Build } from "./build";
 import { Nav, Opening } from "./chrome";
 import { Compare } from "./compare";
 import { Counter } from "./counter";
+import { Finale } from "./finale";
 import { Ghost, type GhostHandle } from "./ghost";
 import { Hero, useMood } from "./hero";
 import { Limits } from "./limits";
 import { calm, Cord, glide, ScrollTrigger, useSmoothScroll } from "./motion";
 import { BEATS, Story } from "./story";
+import { Use } from "./use";
 import { Why } from "./why";
 import { findGhost, useArenaState, useAttack } from "./use-arena";
 
@@ -202,7 +203,8 @@ export function Home() {
         <Cord className="relative z-20" d="M1020 40 C 700 40 700 260 430 250 C 220 240 300 90 -20 120" />
         <Attempts state={state} />
         <Cord className="relative z-20" d="M-20 40 C 300 40 380 230 560 200 C 720 170 640 40 540 80 C 440 120 640 280 1020 150" />
-        <Build />
+        <Use />
+        <Finale />
       </main>
       <Ghost ref={ghost} />
     </MotionConfig>
