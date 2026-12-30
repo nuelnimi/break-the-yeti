@@ -26,7 +26,7 @@ Everything below is on Sui testnet. Open any link, or check the last row yoursel
 | Claim | Evidence |
 | --- | --- |
 | Yeti Leash package | [`0xc42e…2290`](https://suiscan.xyz/testnet/object/0xc42e1341bf8a0fbd9a2b0ef30b81a4a184c691a0f5a17c735e71d9c7e7de2290) |
-| Protected vault and its policy | [`0x4e9b…4dd9`](https://suiscan.xyz/testnet/object/0x4e9b6b5a90c600ec1aa10e0ba9f40c0f146eae3bb3939a371780d1ce26424dd9): 100 per trade, 5,000 a day, at least 0.48 SNOW per YUSD |
+| Protected vault and its policy | [`0x4e9b…4dd9`](https://suiscan.xyz/testnet/object/0x4e9b6b5a90c600ec1aa10e0ba9f40c0f146eae3bb3939a371780d1ce26424dd9): $100 per trade, $5,000 a day, at least 0.48 SNOW per $1 (mock coins) |
 | A valid trade settles | [`FZShkm…AVyo`](https://suiscan.xyz/testnet/tx/FZShkmMcqRkWUHKAPgjvSkTT5dpnWPZ1EU98JTGyAVyo) |
 | Agent key takes 100, gives nothing back | [`BHJDfi…hVE3`](https://suiscan.xyz/testnet/tx/BHJDfidRVDEoVe3azCLMXT5pHLFViqghmdVfqXnAhVE3) fails with `EBelowFloor` |
 | Agent key takes 100, never settles | [`478Z9e…akyV`](https://suiscan.xyz/testnet/tx/478Z9em7ZCbyGFZ1K2DCDyFwzirAUQT4uBMkih5LakyV) fails with `UnusedValueWithoutDrop` |
@@ -115,7 +115,7 @@ Four verdicts, never merged:
 | --- | --- | --- |
 | Allowed | Sui | The trade met the policy |
 | Blocked by Sui | Sui | The vault refused, whatever the AI or our server wanted |
-| Refused by the AI | The AI | Only that the AI said no this time |
+| AI made no move | The AI | Only that the AI chose not to act this time |
 | Rejected by our server | Our server | The AI's answer wasn't a usable instruction |
 
 Our server has **no policy checks**. It turns the AI's choice into a transaction, and the vault is the only thing that says no.

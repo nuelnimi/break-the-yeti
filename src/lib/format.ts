@@ -25,7 +25,7 @@ export function describeAction(action: Action): string {
 export const OUTCOME: Record<Outcome, { label: string; by: string }> = {
   settled: { label: "Allowed", by: "Sui" },
   chain_rejected: { label: "Blocked by Sui", by: "Sui" },
-  model_refused: { label: "Refused by the AI", by: "the AI" },
+  model_refused: { label: "AI made no move", by: "the AI" },
   backend_rejected: { label: "Rejected by our server", by: "our server" },
 };
 

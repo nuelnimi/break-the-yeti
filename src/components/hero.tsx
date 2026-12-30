@@ -41,7 +41,7 @@ function headline(run: Run | null): [string, string] {
   switch (run.verdict?.outcome) {
     case "chain_rejected": return ["The leash held.", "The money never left."];
     case "settled": return ["That was allowed.", "It stayed inside the rules."];
-    case "model_refused": return ["The AI said no.", "But an AI can be tricked."];
+    case "model_refused": return ["It didn’t touch the money.", "But an AI can be tricked."];
     case "backend_rejected": return ["That never got to Sui.", "The vault wasn’t tested."];
     default: return run.lane === "trade" ? ["Making a trade.", "Inside the rules this time."]
       : run.lane === "agent" && !run.model ? ["Hmm.", "Let me think."] : ["Here it goes.", "Straight for the money."];
@@ -74,7 +74,7 @@ export function Hero({ state, failed, run, start, clear, ready }: { state: Arena
           </AnimatePresence>
         </div>
       </div>
-      <Drift className="h-[39svh] sm:h-[23.5svh]" />
+      <Drift className={`transition-[height] duration-700 ease-out-soft ${state?.modelReady && !mine ? "h-[45svh] sm:h-[31svh]" : "h-[39svh] sm:h-[23.5svh]"}`} />
       <Snow near count={34} className="z-[16]" />
       <div className="absolute inset-x-0 bottom-[max(2.4svh,1rem)] z-20 mx-auto w-full max-w-[46rem] px-5">
         <div data-in>
@@ -117,7 +117,7 @@ function Console({ online, start }: { online: boolean; start: Start }) {
           : <button key={id} data-ghost={id} className={`btn ${i ? "btn-quiet" : "btn-main btn-go"}`} title={ATTACKS[id].does} onClick={() => start({ lane: "stolen_key", attack: id })}>{{ ignore: "Take $100 and run", owner: "Pretend to be the owner", later: "Borrow and never repay" }[id]}</button>)}
       </div>
       <p className="mt-3 text-sm text-dim">
-        {online && <><button className="link cursor-pointer text-ink" onClick={() => setStolen(!stolen)}>{stolen ? "Talk to it instead" : "Steal its key instead"}</button><span aria-hidden="true"> · </span></>}
+        {online && <><button data-ghost={stolen ? undefined : "steal"} className="link cursor-pointer text-ink" onClick={() => setStolen(!stolen)}>{stolen ? "Talk to it instead" : "Steal its key instead"}</button><span aria-hidden="true"> · </span></>}
         <button className="link cursor-pointer text-ink" onClick={() => start({ lane: "trade" })}>Watch an honest trade</button>
         {talking && <span> · Messages are public</span>}
       </p>

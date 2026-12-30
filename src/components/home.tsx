@@ -117,6 +117,17 @@ export function Home() {
     const act: (() => unknown)[] = [
       () => glide(0, 0.8), clear, () => g.show(),
       () => g.say("Watch me rob this AI. For real."), () => wait(2.2),
+      // With the AI online the hero starts as a chat, so take the key first.
+      async () => {
+        if (!document.querySelector('[data-ghost="steal"]')) return;
+        g.say("I don’t even need to talk to it.");
+        await g.to('[data-ghost="steal"]');
+        await wait(1.2);
+        if (turn.current !== me) return;
+        await g.press();
+        click("steal");
+        await wait(0.6);
+      },
       () => g.to('[data-ghost="ignore"]'), () => g.say("This signs the theft with its own key."), () => wait(1.8),
       () => g.press(), () => click("ignore"), () => g.say(""), () => g.to(aside), decided,
       () => g.say("Sui said no. The money never moved."), () => wait(3.2),
@@ -155,8 +166,9 @@ export function Home() {
       sessionStorage.setItem("ghosted", "1");
       await g.show();
       if (turn.current !== me) return;
-      g.say(`A visitor tried this. Attempt ${found.item.number}.`);
-      await g.to(`[data-ghost="${found.attack}"]`, 1.5);
+      const chatting = document.querySelector('[data-ghost="steal"]');
+      g.say(chatting ? `A visitor stole its key. Attempt ${found.item.number}.` : `A visitor tried this. Attempt ${found.item.number}.`);
+      await g.to(`[data-ghost="${chatting ? "steal" : found.attack}"]`, 1.5);
       await wait(1.1);
       if (!mineStill()) return void g.hide();
       await g.press();
