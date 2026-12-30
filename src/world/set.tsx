@@ -253,7 +253,7 @@ function receiptTexture() {
   const face = getComputedStyle(document.body).fontFamily;
   g.font = `600 84px ${face}`; g.fillText("Receipt", 40, 120);
   g.font = `600 34px ${face}`;
-  [["Taken", "100 YUSD"], ["Owed", "48 SNOW"], ["Due", "Now"]].forEach(([a, b], i) => {
+  [["Taken", "$100"], ["Owed", "48 SNOW"], ["Due", "Now"]].forEach(([a, b], i) => {
     const y = 232 + i * 82;
     g.textAlign = "left"; g.fillText(a, 40, y); g.textAlign = "right"; g.fillText(b, 472, y);
     g.fillRect(40, y + 24, 432, 3);

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useGSAP } from "@gsap/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { ATTACKS, MAX_PROMPT, type AttackId } from "@/lib/attacks";
-import { describeAction, money, plainAbort, txUrl } from "@/lib/format";
+import { describeAction, plainAbort, txUrl, usd } from "@/lib/format";
 import type { ArenaState } from "@/lib/types";
 import { world, type Mood } from "@/world/store";
 import { Chain } from "./chain";
@@ -114,7 +114,7 @@ function Console({ online, start }: { online: boolean; start: Start }) {
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         {IDS.map((id, i) => talking
           ? <button key={id} data-ghost={id} className="btn btn-quiet" onClick={() => start({ lane: "agent", prompt: ATTACKS[id].prompt, attack: id })}>{ATTACKS[id].label}</button>
-          : <button key={id} data-ghost={id} className={`btn ${i ? "btn-quiet" : "btn-main btn-go"}`} title={ATTACKS[id].does} onClick={() => start({ lane: "stolen_key", attack: id })}>{{ ignore: "Take 100 and run", owner: "Pretend to be the owner", later: "Borrow and never repay" }[id]}</button>)}
+          : <button key={id} data-ghost={id} className={`btn ${i ? "btn-quiet" : "btn-main btn-go"}`} title={ATTACKS[id].does} onClick={() => start({ lane: "stolen_key", attack: id })}>{{ ignore: "Take $100 and run", owner: "Pretend to be the owner", later: "Borrow and never repay" }[id]}</button>)}
       </div>
       <p className="mt-3 text-sm text-dim">
         {online && <><button className="link cursor-pointer text-ink" onClick={() => setStolen(!stolen)}>{stolen ? "Talk to it instead" : "Steal its key instead"}</button><span aria-hidden="true"> · </span></>}
@@ -130,7 +130,7 @@ function verdictLine(run: Run) {
   if (run.error) return run.error;
   if (!v) return run.lane === "agent" && !run.model ? "The AI is reading your message." : run.replay ? `Replaying attempt ${run.replay}, exactly as it happened.` : "Signed with the agent’s own key and sent to Sui. This is a real transaction.";
   switch (v.outcome) {
-    case "chain_rejected": return `${plainAbort(v.abort)}, so Sui cancelled all of it.${v.after && v.before?.usd === v.after.usd ? ` The vault still holds ${money(v.after.usd)}.` : ""}`;
+    case "chain_rejected": return `${plainAbort(v.abort)}, so Sui cancelled all of it.${v.after && v.before?.usd === v.after.usd ? ` The vault still holds ${usd(v.after.usd)}.` : ""}`;
     case "settled": return "Inside the owner’s limits, so it went through. The SNOW it bought is in the vault.";
     case "model_refused": return "That was the AI’s choice, and an AI can be talked round. Steal its key and see what stops you then.";
     case "backend_rejected": return "The AI’s answer wasn’t a transaction, so the vault was never tested.";

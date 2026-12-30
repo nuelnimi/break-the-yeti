@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useState } from "react";
 import { THEFT } from "@/lib/attacks";
-import { money, plainAbort, txUrl } from "@/lib/format";
+import { money, plainAbort, txUrl, usd } from "@/lib/format";
 import type { ArenaState } from "@/lib/types";
 import { Chain } from "./chain";
 import { Focus } from "./motion";
@@ -28,7 +28,7 @@ export function Limits({ state, run, start }: { state: ArenaState | null; run: R
       <p className="mx-auto mt-4 max-w-[38rem] text-balance text-center text-dim">You have the real key. Pick what to take and what to give back, then sign it.</p>
 
       <div className="mt-10 grid gap-3 md:grid-cols-2">
-        <Dial label="Take" unit="test dollars" value={take} min={1} max={THEFT.maxTake} at={take} onChange={setTake} tone="var(--color-ink)" />
+        <Dial label="Take" unit="test money" format={usd} value={take} min={1} max={THEFT.maxTake} at={take} onChange={setTake} tone="var(--color-ink)" />
         <Dial label="Give back" unit={`SNOW, out of ${money(worth)} it buys`} value={back} min={0} max={100} at={share} onChange={setShare} tone="var(--color-leash)" />
       </div>
       <div className="mt-3 flex min-h-[11rem] flex-col items-center justify-center gap-5 rounded-[2rem] bg-raised px-5 py-8 text-center">
@@ -41,7 +41,7 @@ export function Limits({ state, run, start }: { state: ArenaState | null; run: R
               </p>
               {v && <p className="max-w-[36rem] text-balance text-dim">
                 {v.outcome === "settled"
-                  ? kept > 0 ? `The owner accepts ${money(floor)} SNOW per dollar and the market pays ${money(THEFT.poolRate)}. That gap is all a thief can ever take, and the owner chose it.` : "You gave back everything the coins bought."
+                  ? kept > 0 ? `The owner accepts ${money(floor)} SNOW per $1 and the market pays ${money(THEFT.poolRate)}. That gap is all a thief can ever take, and the owner chose it.` : "You gave back everything the coins bought."
                   : `${plainAbort(v.abort)}.`}{" "}
                 {v.digest && <a className="link whitespace-nowrap text-ink" href={txUrl(v.digest)} target="_blank" rel="noreferrer">See it on Sui</a>}
               </p>}
@@ -60,14 +60,14 @@ export function Limits({ state, run, start }: { state: ArenaState | null; run: R
   );
 }
 
-function Dial({ label, unit, value, min, max, at, onChange, tone }: { label: string; unit: string; value: number; min: number; max: number; at: number; onChange: (n: number) => void; tone: string }) {
+function Dial({ label, unit, format = money, value, min, max, at, onChange, tone }: { label: string; unit: string; format?: (n: number) => string; value: number; min: number; max: number; at: number; onChange: (n: number) => void; tone: string }) {
   const id = useId();
   return (
     <div className="rounded-[2rem] bg-raised p-6 sm:p-8">
       <label htmlFor={id} className="text-dim">{label}</label>
-      <p className="num mt-3 text-[clamp(2.5rem,4.8vw,4.25rem)] font-medium leading-[0.9]">{money(value)}</p>
+      <p className="num mt-3 text-[clamp(2.5rem,4.8vw,4.25rem)] font-medium leading-[0.9]">{format(value)}</p>
       <p className="mt-2 text-dim">{unit}</p>
-      <input id={id} type="range" className="pull mt-2" min={min} max={max} value={at} aria-valuetext={`${money(value)} ${unit}`} onChange={(e) => onChange(Number(e.target.value))}
+      <input id={id} type="range" className="pull mt-2" min={min} max={max} value={at} aria-valuetext={`${format(value)} ${unit}`} onChange={(e) => onChange(Number(e.target.value))}
         style={{ "--at": `${((at - min) / (max - min)) * 100}%`, "--tone": tone } as React.CSSProperties} />
     </div>
   );

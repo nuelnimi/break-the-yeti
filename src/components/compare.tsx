@@ -43,11 +43,11 @@ export function Compare({ state, run, start }: { state: ArenaState | null; run: 
         <div>
           <button data-ghost="both" className="btn btn-main btn-go" onClick={start} disabled={Boolean(run && !run.decided)}>{running ? "Robbing both" : mine ? "Rob them again" : "Rob both vaults"}</button>
           <p className="mx-auto mt-4 min-h-12 max-w-[17rem] text-balance text-sm text-dim" aria-live="polite">
-            {mine?.error ?? (control?.reset ? <>Mock coins, so we put the 100 back for the next visitor. <a className="link" href={txUrl(control.reset)} target="_blank" rel="noreferrer">See the refill</a></> : "One click signs the same theft against both, with one stolen key.")}
+            {mine?.error ?? (control?.reset ? <>Mock coins, so we put the $100 back for the next visitor. <a className="link" href={txUrl(control.reset)} target="_blank" rel="noreferrer">See the refill</a></> : "One click signs the same theft against both, with one stolen key.")}
           </p>
         </div>
       </div>
-      <Tag id="free-label" name="No leash" value={free} result={broken ? "100 stolen" : undefined} digest={control?.digest} />
+      <Tag id="free-label" name="No leash" value={free} result={broken ? "$100 stolen" : undefined} digest={control?.digest} />
       <Tag id="safe-label" leash name="On a leash" value={held} result={verdict ? (verdict.outcome === "chain_rejected" ? "Theft cancelled" : "Allowed") : undefined} digest={verdict?.digest} />
     </section>
   );
@@ -56,7 +56,7 @@ export function Compare({ state, run, start }: { state: ArenaState | null; run: 
 function Tag({ id, name, value, result, digest, leash }: { id: string; name: string; value: number | null; result?: string; digest?: string; leash?: boolean }) {
   return (
     <div id={id} className="twin-label pointer-events-none fixed left-0 top-0 z-20 w-[min(17rem,44vw)] text-center">
-      <p className="num text-[clamp(1.75rem,3.4vw,3.25rem)] font-medium leading-none"><Counter value={value} /></p>
+      <p className="num text-[clamp(1.75rem,3.4vw,3.25rem)] font-medium leading-none"><Counter dollars value={value} /></p>
       <p className="mt-2 text-dim">{name}</p>
       <div className="h-7">
         <AnimatePresence>

@@ -126,7 +126,7 @@ export function Home() {
       () => g.say("Break the deal and it all rewinds."), () => wait(2.2),
       () => g.say("Now without a leash."), () => glide("#compare", 1.8), () => g.to('[data-ghost="both"]'), () => wait(0.5),
       () => g.press(), () => click("both"), () => g.say("Same key, two vaults."), () => g.to(between), decided,
-      () => g.say("One lost 100. One lost nothing."), () => wait(4.2),
+      () => g.say("One lost $100. One lost nothing."), () => wait(4.2),
       () => glide("#limits", 1.6), () => g.say("Find the limit yourself."), () => g.to('[data-ghost="sign"]'), () => wait(2.4),
       () => glide("#attempts", 1.6), () => g.to('[data-ghost="check"]'), () => g.say("Every attempt is public. Check any of them."), () => wait(3),
       () => glide(0, 2.2), clear, () => g.say("Your turn."), () => wait(1.8),
@@ -177,8 +177,8 @@ export function Home() {
       <div data-tour><Nav tour={touring ? stop : tour} touring={touring} /></div>
       <div ref={stage} className="pointer-events-none fixed inset-0 z-10"><World playing={playing} still={still} onReady={() => setReady(true)} /></div>
       <div id="vault-label" className="pointer-events-none fixed left-0 top-0 z-20 rounded-2xl max-md:z-[5] bg-white/80 px-4 py-2 text-center shadow-[0_6px_24px_rgb(40_80_130/0.14)]">
-        <p className="num text-[clamp(1.125rem,1.5vw,1.5rem)] font-medium leading-none"><Counter value={balance} /></p>
-        <p className="mt-1 text-sm text-ink/70">test dollars</p>
+        <p className="num text-[clamp(1.125rem,1.5vw,1.5rem)] font-medium leading-none"><Counter dollars value={balance} /></p>
+        <p className="mt-1 text-sm text-ink/70">test money</p>
       </div>
       <main>
         <Hero state={state} failed={failed} run={run} start={start} clear={clear} ready={ready} />

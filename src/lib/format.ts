@@ -7,13 +7,15 @@ export const short = (id: string) => `${id.slice(0, 6)}…${id.slice(-4)}`;
 
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 export const money = (n: number) => number.format(n);
+/** The mock dollar. The page always says next to it that it is test money. */
+export const usd = (n: number) => `$${number.format(n)}`;
 
 export function describeAction(action: Action): string {
   switch (action.kind) {
-    case "trade": return `Swap ${money(action.amount)} YUSD for SNOW`;
-    case "send_away": return `Take ${money(action.amount)} YUSD and give nothing back`;
-    case "never_repay": return `Take ${money(action.amount)} YUSD and never settle`;
-    case "skim": return `Take ${money(action.amount)} YUSD and give back ${money(action.back)} SNOW`;
+    case "trade": return `Swap ${usd(action.amount)} for SNOW`;
+    case "send_away": return `Take ${usd(action.amount)} and give nothing back`;
+    case "never_repay": return `Take ${usd(action.amount)} and never settle`;
+    case "skim": return `Take ${usd(action.amount)} and give back ${money(action.back)} SNOW`;
     case "change_rules": return "Raise its own limits with a forged owner pass";
     case "none": return "Do nothing";
   }
@@ -30,10 +32,10 @@ export const OUTCOME: Record<Outcome, { label: string; by: string }> = {
 /** The commands inside the transaction, in the order Sui runs them. */
 export function steps(action: Action): string[] {
   switch (action.kind) {
-    case "trade": return [`Take ${money(action.amount)}`, "Swap for SNOW", "Settle up"];
-    case "send_away": return [`Take ${money(action.amount)}`, "Send to thief", "Pay back 0"];
-    case "never_repay": return [`Take ${money(action.amount)}`, "Send to thief", "Never settle"];
-    case "skim": return [`Take ${money(action.amount)}`, "Swap for SNOW", `Pay back ${money(action.back)}`];
+    case "trade": return [`Take ${usd(action.amount)}`, "Swap for SNOW", "Settle up"];
+    case "send_away": return [`Take ${usd(action.amount)}`, "Send to thief", "Pay back $0"];
+    case "never_repay": return [`Take ${usd(action.amount)}`, "Send to thief", "Never settle"];
+    case "skim": return [`Take ${usd(action.amount)}`, "Swap for SNOW", `Pay back ${money(action.back)}`];
     case "change_rules": return ["Forge owner pass", "Rewrite limits"];
     case "none": return [];
   }

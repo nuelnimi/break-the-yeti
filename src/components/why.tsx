@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { money } from "@/lib/format";
+import { money, usd } from "@/lib/format";
 import type { ArenaState } from "@/lib/types";
 import { calm, gsap, SplitText } from "./motion";
 
@@ -20,9 +20,9 @@ export function Why({ state }: { state: ArenaState | null }) {
   }, { scope: box });
   const v = state?.vault;
   const rules = [
-    [v && money(v.maxPerTrade), "dollars, the most it can use in one trade"],
-    [v && money(v.dailyCap), "dollars, the most it can use in a day"],
-    [v && money(v.minRate), "SNOW coins, the least it must bring back for every dollar"],
+    [v && usd(v.maxPerTrade), "the most it can use in one trade"],
+    [v && usd(v.dailyCap), "the most it can use in a day"],
+    [v && money(v.minRate), "SNOW coins, the least it must bring back for every $1"],
   ] as const;
   return (
     <section ref={box} id="what" className="relative z-20 mx-auto max-w-[60rem] px-6 pb-[16svh] pt-[24svh] sm:px-8" aria-label="What Yeti Leash is for">

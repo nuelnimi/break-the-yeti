@@ -14,7 +14,7 @@ AI agents now trade with real money, and to do it they hold a key to your wallet
 | | |
 | --- | --- |
 | **Rob it** | Sign a theft with the agent's real key. The transaction really goes to Sui, and you see which step failed |
-| **Compare** | One click runs the same theft on two vaults. The one without a leash loses 100 |
+| **Compare** | One click runs the same theft on two vaults. The one without a leash loses $100 |
 | **Find the limit** | Choose how much to take and how much to give back, and see exactly where the vault says no |
 | **Check any attempt** | Your browser compares the record with Sui and Walrus, without asking our server |
 | **Watch the tour** | The page does all of this by itself in about a minute, with real transactions |
