@@ -145,7 +145,7 @@ function Connect({ agent }: { agent: Agent | null }) {
         <h2 id="connect" className="font-medium">Connect your AI</h2>
         <div role="group" aria-label="Where your AI lives" className="flex rounded-full bg-white/10 p-1">
           {([["claude", "Claude Code"], ["json", "Cursor and others"], ["code", "Your code"]] as const).map(([id, name]) => (
-            <button key={id} data-app={id} aria-pressed={app === id} onClick={() => setApp(id)} className={`min-h-8 cursor-pointer rounded-full px-3 text-[0.8125rem] font-medium transition-colors ${app === id ? "bg-white text-ink" : "text-white/70 hover:text-white"}`}>{name}</button>
+            <button key={id} data-app={id} aria-pressed={app === id} onClick={() => setApp(id)} className={`min-h-8 cursor-pointer whitespace-nowrap rounded-full px-2.5 text-xs sm:px-3 sm:text-[0.8125rem] font-medium transition-colors ${app === id ? "bg-white text-ink" : "text-white/70 hover:text-white"}`}>{name}</button>
           ))}
         </div>
       </div>

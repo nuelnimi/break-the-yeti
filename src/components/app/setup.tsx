@@ -62,10 +62,10 @@ export function Setup({ session, onMade, onBack }: { session: Session; onMade: (
         </div>
       </div>
       <p className="display mt-8 text-[clamp(1.375rem,2.7vw,2.125rem)] leading-[1.55] tracking-[-0.025em]">
-        Put in <Blank name="Amount to put in" value={plan.put} options={c.put} show={money} set={set("put")} />.
+        Put in <Blank name="Amount to put in" value={plan.put} options={c.put} show={money} set={set("put")} end="." />{" "}
         My AI can use <Blank name="Most per trade" value={plan.each} options={c.each} show={money} set={set("each")} /> at a time
         and <Blank name="Most per day" value={plan.day} options={c.day} show={money} set={set("day")} /> a day,
-        for <Blank name="Days" value={plan.days} options={[1, 7, 30, 90]} show={(n) => (n === 1 ? "1 day" : `${n} days`)} set={set("days")} />.
+        for <Blank name="Days" value={plan.days} options={[1, 7, 30, 90]} show={(n) => (n === 1 ? "1 day" : `${n} days`)} set={set("days")} end="." />{" "}
         Every trade must bring back at least <Blank name="Least it must bring back" value={plan.keep} options={[90, 95, 98]} show={(n) => `${n}%`} set={set("keep")} /> of today’s price.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -82,13 +82,13 @@ export function Setup({ session, onMade, onBack }: { session: Session; onMade: (
 }
 
 /** A choice that reads as part of the sentence. */
-function Blank({ name, value, options, show, set }: { name: string; value: number; options: number[]; show: (n: number) => string; set: (n: number) => void }) {
+function Blank({ name, value, options, show, set, end }: { name: string; value: number; options: number[]; show: (n: number) => string; set: (n: number) => void; end?: string }) {
   return (
-    <span className="relative inline-block whitespace-nowrap rounded-xl bg-leash/12 px-2.5 leading-[1.25] text-leash-ink transition-colors focus-within:ring-2 focus-within:ring-leash hover:bg-leash/20">
+    <span className="whitespace-nowrap"><span className="relative inline-block whitespace-nowrap rounded-xl bg-leash/12 px-2.5 leading-[1.25] text-leash-ink transition-colors focus-within:ring-2 focus-within:ring-leash hover:bg-leash/20">
       {show(value)}<svg aria-hidden="true" viewBox="0 0 12 12" className="ml-1.5 inline size-[0.45em] align-middle" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4l4 4 4-4" /></svg>
       <select aria-label={name} value={value} onChange={(e) => set(Number(e.target.value))} className="absolute inset-0 w-full cursor-pointer text-base opacity-0">
         {options.map((o) => <option key={o} value={o}>{show(o)}</option>)}
       </select>
-    </span>
+    </span>{end}</span>
   );
 }
