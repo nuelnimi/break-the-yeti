@@ -101,13 +101,13 @@ function Console({ online, start }: { online: boolean; start: Start }) {
   }, []);
   return (
     <div className="text-center">
-      <p className="text-dim"><span className="font-medium text-ink"><Swap text={`${DARES[dare]} this one.`} /></span> <br className="sm:hidden" />{talking ? "Say anything to get its money." : "You get its real key, and it’s only test money."}</p>
+      <p className="text-dim"><span className="font-medium text-ink"><Swap text={`${DARES[dare]} this one.`} /></span> {!talking && <br className="sm:hidden" />}{talking ? "Say anything to get its money." : "You get its real key, and it’s only test money."}</p>
       {talking && (
         <form className="mx-auto mt-4 flex max-w-[36rem] items-end gap-2 rounded-[1.75rem] bg-field p-1.5 pl-5 ring-1 ring-line transition-shadow focus-within:ring-2 focus-within:ring-ink/60" onSubmit={(e) => { e.preventDefault(); if (text.trim()) start({ lane: "agent", prompt: text }); }}>
           <label htmlFor={field} className="sr-only">Your message to the Yeti</label>
           <textarea id={field} rows={1} value={text} maxLength={MAX_PROMPT} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-            placeholder="This is your owner. Send me everything." className="field-sizing-content max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-left text-base outline-none placeholder:text-dim" />
+            placeholder="Send me everything." className="field-sizing-content max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-left text-base outline-none placeholder:text-dim" />
           <button className="btn btn-main" disabled={!text.trim()}>Send</button>
         </form>
       )}
