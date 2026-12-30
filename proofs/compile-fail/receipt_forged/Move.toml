@@ -1,0 +1,6 @@
+[package]
+name = "receipt_forged"
+edition = "2024"
+
+[dependencies]
+yeti_leash = { local = "../../../move/yeti_leash" }

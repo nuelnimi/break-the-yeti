@@ -1,0 +1,4 @@
+[package]
+name = "yeti_leash"
+edition = "2024"
+license = "MIT"

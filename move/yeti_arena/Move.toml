@@ -1,0 +1,7 @@
+[package]
+name = "yeti_arena"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+yeti_leash = { local = "../yeti_leash" }
