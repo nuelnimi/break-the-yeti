@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
   sharp: true
+  workerd: false
 fetchTimeout: 900000
 networkConcurrency: 4

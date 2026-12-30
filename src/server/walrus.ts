@@ -10,7 +10,7 @@ export async function store(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`Walrus answered ${res.status}`);
-  const json = await res.json();
+  const json = (await res.json()) as { newlyCreated?: { blobObject?: { blobId?: string } }; alreadyCertified?: { blobId?: string } };
   const id = json.newlyCreated?.blobObject?.blobId ?? json.alreadyCertified?.blobId;
   if (typeof id !== "string") throw new Error("Walrus did not return a blob ID");
   return id;

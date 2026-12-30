@@ -142,6 +142,17 @@ pnpm dev
 
 To deploy your own copy: fund the owner, agent and recorder addresses from the [faucet](https://faucet.sui.io), publish `move/yeti_leash` and then `move/yeti_arena`, put the new `Log` object's ID in `scripts/log-id.txt`, and run `pnpm setup:chain`. Add `GROQ_API_KEY` to turn on the AI. Without it, the stolen-key attacks still work. `pnpm prove` signs the evidence transactions above again with your own keys.
 
-Host it as one long-running Node process: rate limits and the agent's transaction queue live in memory.
+### Put it online
+
+On Cloudflare:
+
+```bash
+pnpm exec wrangler login
+pnpm deploy:cloudflare
+```
+
+The pages are plain files. [`worker/index.ts`](worker/index.ts) runs the API in one Durable Object, because every visitor has to share the same rate limit and transaction queue. The command uploads only the agent, recorder, attacker and Groq keys. The owner key never leaves your computer.
+
+Any host that keeps one Node process running also works, with `pnpm build` and `pnpm start`.
 
 Next.js · React Three Fiber · GSAP · Sui Move · Sui gRPC and GraphQL · Walrus · Groq. MIT licensed. Built for CLAY Hackathon III.

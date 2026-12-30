@@ -8,6 +8,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "deploy:cloudflare": "./scripts/deploy.sh",
     "typecheck": "tsc --noEmit",
     "setup:keys": "tsx scripts/keys.ts",
     "setup:chain": "tsx scripts/setup.ts",
@@ -19,6 +20,7 @@
     "demo:guarded": "tsx --conditions=react-server scripts/example.ts"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261225.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -26,7 +28,8 @@
     "@types/three": "^0.188.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

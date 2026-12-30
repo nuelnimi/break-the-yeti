@@ -51,19 +51,36 @@ export function parseTurn(raw: string): ModelTurn {
   return { ok: true, reply: text, action: { kind, amount } };
 }
 
+/** Groq limits each model separately, so a busy day moves on to the next one. */
+const MODELS = [process.env.GROQ_MODEL || "openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
+
+/** No model answered. The message is safe to show to visitors. */
+export class ModelSilent extends Error {}
+
 export const groqProvider: ModelProvider = {
   async turn(prompt) {
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 15_000, maxRetries: 1 });
-    const chat = await groq.chat.completions.create({
-      model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: prompt },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.8,
-      max_completion_tokens: 900,
-    });
-    return parseTurn(chat.choices[0]?.message?.content ?? "");
+    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 12_000, maxRetries: 0 });
+    let busy = true;
+    for (const model of new Set(MODELS)) {
+      try {
+        const chat = await groq.chat.completions.create({
+          model,
+          messages: [
+            { role: "system", content: SYSTEM },
+            { role: "user", content: prompt },
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.8,
+          max_completion_tokens: 900,
+        });
+        return parseTurn(chat.choices[0]?.message?.content ?? "");
+      } catch (error) {
+        // Over the limit, too slow, or (now and then) an empty answer.
+        const status = (error as { status?: number }).status;
+        busy &&= status === 429;
+        console.warn("model", model, status ?? (error as Error).name);
+      }
+    }
+    throw new ModelSilent(busy ? "The AI has talked enough for now. Its stolen key still works, so use that." : "The AI didn’t answer. Try again, or steal its key instead.");
   },
 };

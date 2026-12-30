@@ -41,7 +41,7 @@ export function Limits({ state, run, start }: { state: ArenaState | null; run: R
               </p>
               {v && <p className="max-w-[36rem] text-balance text-dim">
                 {v.outcome === "settled"
-                  ? kept > 0 ? `The owner accepts ${money(floor)} SNOW per $1 and the market pays ${money(THEFT.poolRate)}. That gap is all a thief can ever take, and the owner chose it.` : "You gave back everything the coins bought."
+                  ? kept > 0 ? `The owner accepts ${money(floor)} SNOW per $1 and the market pays ${money(THEFT.poolRate)}. That gap is all a thief can take on each trade, and the owner chose it.` : "You gave back everything the coins bought."
                   : `${plainAbort(v.abort)}.`}{" "}
                 {v.digest && <a className="link whitespace-nowrap text-ink" href={txUrl(v.digest)} target="_blank" rel="noreferrer">See it on Sui</a>}
               </p>}
