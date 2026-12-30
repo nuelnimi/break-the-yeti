@@ -3,19 +3,23 @@ import { logAttempt, runAction, runTwin } from "@/server/chain";
 import { takeSlot } from "@/server/limits";
 import { groqProvider, modelReady } from "@/server/model";
 import { store } from "@/server/walrus";
-import { ATTACKS, MAX_PROMPT, type AttackId } from "@/lib/attacks";
+import { ATTACKS, MAX_PROMPT, readTheft, type AttackId, type Theft } from "@/lib/attacks";
 import { canonicalBytes, sha256, toHex, type AttemptRecord } from "@/lib/record";
 import type { Action, AttackEvent, Lane, Outcome } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-type Request_ = { lane: Lane; prompt: string; attack?: AttackId };
+type Request_ = { lane: Lane; prompt: string; attack?: AttackId; theft?: Theft };
 
 function read(body: unknown): Request_ | null {
-  const { lane, prompt, attack } = (body ?? {}) as Record<string, unknown>;
+  const { lane, prompt, attack, theft } = (body ?? {}) as Record<string, unknown>;
   const known = typeof attack === "string" && Object.hasOwn(ATTACKS, attack) ? (attack as AttackId) : undefined;
   if (lane === "trade" || lane === "twin") return { lane, prompt: "" };
+  if (lane === "stolen_key" && theft !== undefined) {
+    const own = readTheft(theft);
+    return own && { lane, prompt: "", theft: own };
+  }
   if (lane === "stolen_key") return known ? { lane, prompt: "", attack: known } : null;
   if (lane === "agent" && typeof prompt === "string" && prompt.trim()) {
     return { lane, prompt: prompt.trim().slice(0, MAX_PROMPT) };
@@ -108,7 +112,9 @@ async function attack(input: Request_, send: (event: AttackEvent) => void) {
     action = turn.action;
     send({ t: "model", reply: turn.reply, action });
   } else {
-    action = input.lane === "trade" ? { kind: "trade", amount: 10 } : ATTACKS[input.attack!].forced;
+    action = input.lane === "trade" ? { kind: "trade", amount: 10 }
+      : input.theft ? { kind: "skim", amount: input.theft.take, back: input.theft.back }
+      : ATTACKS[input.attack!].forced;
   }
   record.action = JSON.stringify(action);
 

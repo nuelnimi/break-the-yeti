@@ -1,13 +1,23 @@
-# Break the Yeti
+# Yeti Leash
 
-**Try to break the agent. The vault checks what the agent actually does.**
+**Give an AI your money. Keep it on a leash.**
 
-<img src="public/logo.png" alt="The Yeti on an orange leash" width="160">
+<img src="public/site.jpg" alt="The site: a white Yeti on an orange leash, next to test money frozen in ice" width="900">
 
-An AI trading agent with a real wallet key is a public target: trick it with a prompt, or skip the AI and use its stolen key. Either way, a Move vault on Sui decides what leaves. No wallet or sign-up needed to try.
+AI agents now trade with real money, and to do it they hold a key to your wallet. One clever message or one stolen key, and all of it is gone. Yeti Leash keeps the money in a vault on Sui with rules the agent can't break.
 
-- **The challenge** is this website.
-- **The product** is [Yeti Leash](move/yeti_leash/sources/leash.move), a small Move package that puts any AI agent's wallet on a leash.
+- **The product** is [the vault](move/yeti_leash/sources/leash.move): a small Move package any AI agent can trade through.
+- **The challenge** is the website, "Break the Yeti". Trick our agent, steal its key, or design your own theft. No wallet or sign-up needed.
+
+## What you can do on the site
+
+| | |
+| --- | --- |
+| **Rob it** | Sign a theft with the agent's real key. The transaction really goes to Sui, and you see which step failed |
+| **Compare** | One click runs the same theft on two vaults. The one without a leash loses 100 |
+| **Find the limit** | Choose how much to take and how much to give back, and see exactly where the vault says no |
+| **Check any attempt** | Your browser compares the record with Sui and Walrus, without asking our server |
+| **Watch the tour** | The page does all of this by itself in about a minute, with real transactions |
 
 ## Verify us
 
@@ -44,6 +54,8 @@ With the [Sui CLI](https://docs.sui.io/guides/developer/getting-started/sui-inst
 pnpm test:move        # 22 policy and authority tests
 pnpm test:receipt     # 4 attempts to abuse the receipt, none of which compile
 ```
+
+If the Sui CLI is new on your machine, it first asks to create a config. Answer `y`.
 
 ## How the leash works
 
@@ -101,10 +113,10 @@ Four verdicts, never merged:
 
 | Verdict | Decided by | What it proves |
 | --- | --- | --- |
-| Settled | Sui | The trade met the policy |
-| Chain rejected | Sui | The vault refused, whatever the AI or our server wanted |
-| Model refused | The AI | Only that the AI said no this time |
-| Backend rejected | Our server | The AI's answer wasn't a usable instruction |
+| Allowed | Sui | The trade met the policy |
+| Blocked by Sui | Sui | The vault refused, whatever the AI or our server wanted |
+| Refused by the AI | The AI | Only that the AI said no this time |
+| Rejected by our server | Our server | The AI's answer wasn't a usable instruction |
 
 Our server has **no policy checks**. It turns the AI's choice into a transaction, and the vault is the only thing that says no.
 
@@ -132,4 +144,4 @@ To deploy your own copy: fund the owner, agent and recorder addresses from the [
 
 Host it as one long-running Node process: rate limits and the agent's transaction queue live in memory.
 
-Next.js · Sui Move · Sui gRPC and GraphQL · Walrus · Groq. MIT licensed. Built for CLAY Hackathon III.
+Next.js · React Three Fiber · GSAP · Sui Move · Sui gRPC and GraphQL · Walrus · Groq. MIT licensed. Built for CLAY Hackathon III.

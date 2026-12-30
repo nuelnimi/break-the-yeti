@@ -16,25 +16,31 @@
     "test:move": "cd move/yeti_leash && sui move test",
     "test:receipt": "./proofs/check.sh",
     "prove": "tsx --conditions=react-server scripts/prove.ts",
-    "demo:guarded": "tsx --conditions=react-server scripts/example.ts",
-    "logo": "tsx scripts/logo.ts"
+    "demo:guarded": "tsx --conditions=react-server scripts/example.ts"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@mysten/sui": "^3.2.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "groq-sdk": "^1.6.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "three": "^0.188.0"
   }
 }

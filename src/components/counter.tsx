@@ -12,7 +12,7 @@ export function Counter({ value }: { value: number | null }) {
     if (value === null || !el.current) return;
     const write = (n: number) => { shown.current = n; if (el.current) el.current.textContent = money(n); };
     if (shown.current === null || reduced) return write(value);
-    const controls = animate(shown.current, value, { duration: 0.9, ease: [0.22, 1, 0.36, 1], onUpdate: write });
+    const controls = animate(shown.current, value, { duration: 0.9, ease: [0.22, 1, 0.36, 1], onUpdate: (n) => write(n === value ? n : Math.round(n)) });
     return () => controls.stop();
   }, [value, reduced]);
   return <span ref={el}>–</span>;

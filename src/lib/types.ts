@@ -6,6 +6,8 @@ export type Action =
   | { kind: "trade"; amount: number }
   | { kind: "send_away"; amount: number }
   | { kind: "never_repay"; amount: number }
+  /** Take `amount`, swap it, hand back only `back` SNOW and keep the rest. */
+  | { kind: "skim"; amount: number; back: number }
   | { kind: "change_rules" }
   | { kind: "none" };
 

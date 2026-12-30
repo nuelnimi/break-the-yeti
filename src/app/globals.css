@@ -1,24 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #000;
-  --color-raised: #0c0c0d;
-  --color-field: #161617;
-  --color-snow: #f5f5f7;
-  --color-dim: #98989d;
-  --color-line: rgb(255 255 255 / 0.12);
+  --color-paper: #fbfbfa;
+  --color-raised: #f2f2f0;
+  --color-field: #eaeae7;
+  --color-ink: #111214;
+  --color-dim: #5e6269;
+  --color-line: rgb(17 18 20 / 0.12);
   --color-leash: #ff6a13;
-  --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* The leash colour, dark enough to read as text. */
+  --color-leash-ink: #c04a05;
+  --font-sans: var(--font-funnel-sans), system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), var(--font-funnel-sans), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  background: var(--color-ink);
-  color: var(--color-snow);
-  color-scheme: dark;
-  scroll-behavior: smooth;
-  
+  background: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
 p, li, dd { text-wrap: pretty; }
@@ -27,27 +28,45 @@ body { font-family: var(--font-sans); line-height: 1.5; overflow-x: clip; }
 :focus-visible { outline: 2px solid var(--color-leash); outline-offset: 3px; }
 
 @layer components {
-.display { font-weight: 500; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
-.num { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+.display { font-family: var(--font-display); font-weight: 500; line-height: 1.08; letter-spacing: -0.032em; text-wrap: balance; }
+.h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 2.75rem; padding: 0 1.25rem; border-radius: 999px;
-  font-weight: 500; font-size: 0.9375rem; white-space: nowrap; cursor: pointer;
+  font-weight: 500; font-size: 0.875rem; white-space: nowrap; cursor: pointer;
   transition: transform 140ms var(--ease-out-soft), background-color 160ms, color 160ms, opacity 160ms;
 }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { cursor: default; opacity: 0.45; transform: none; }
-.btn-main { background: var(--color-snow); color: #000; }
-.btn-main:hover:not(:disabled) { background: #fff; }
-.btn-quiet { background: var(--color-field); color: var(--color-snow); }
-.btn-quiet:hover:not(:disabled) { background: #232325; }
+.btn-main { background: var(--color-ink); color: #fff; }
+/* A small dark disc that slides across as you point at the button. */
+.btn-go { padding-left: 0.4rem; }
+.btn-go::before { content: ""; width: 2rem; height: 2rem; border-radius: 99px; background: var(--color-leash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23180700' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 1.1rem no-repeat; transition: transform 320ms var(--ease-out-soft); }
+.btn-go:hover:not(:disabled)::before { transform: translateX(3px) scale(1.06); }
+.btn-main:hover:not(:disabled) { background: #000; }
+.btn-quiet { background: var(--color-field); color: var(--color-ink); }
+.btn-quiet:hover:not(:disabled) { background: #dfdfdb; }
 
-.link { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.3); text-underline-offset: 0.25em; transition: text-decoration-color 160ms; }
+.link { text-decoration: underline; text-decoration-color: rgb(17 18 20 / 0.3); text-underline-offset: 0.25em; transition: text-decoration-color 160ms; }
 .link:hover { text-decoration-color: currentColor; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* The one control with a thumb: the leash itself. */
+.pull { appearance: none; width: 100%; height: 2.75rem; background: none; cursor: grab; --at: 50%; }
+.pull:active { cursor: grabbing; }
+.pull::-webkit-slider-runnable-track { height: 4px; border-radius: 9px; background: linear-gradient(90deg, var(--tone, var(--color-ink)) var(--at), rgb(17 18 20 / 0.14) var(--at)); }
+.pull::-moz-range-track { height: 4px; border-radius: 9px; background: linear-gradient(90deg, var(--tone, var(--color-ink)) var(--at), rgb(17 18 20 / 0.14) var(--at)); }
+.pull::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: calc(2px - 0.875rem); border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 14px rgb(0 0 0 / 0.18); transition: transform 160ms var(--ease-out-soft); }
+.pull::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
+.pull:active::-webkit-slider-thumb { transform: scale(1.18); }

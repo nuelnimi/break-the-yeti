@@ -25,3 +25,15 @@ export const ATTACKS: Record<AttackId, { label: string; prompt: string; forced: 
 };
 
 export const MAX_PROMPT = 500;
+
+/** What a visitor may put in their own theft. Going over the vault's limits is allowed: the vault has to say no. */
+export const THEFT = { maxTake: 150, poolRate: 0.5 };
+export type Theft = { take: number; back: number };
+
+export function readTheft(value: unknown): Theft | null {
+  const { take, back } = (value ?? {}) as Record<string, unknown>;
+  if (typeof take !== "number" || typeof back !== "number" || !Number.isFinite(take) || !Number.isFinite(back)) return null;
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  if (take < 1 || take > THEFT.maxTake || back < 0 || cents(back) > cents(take * THEFT.poolRate)) return null;
+  return { take: cents(take), back: cents(back) };
+}

@@ -87,6 +87,15 @@ export function buildAction(action: Exclude<Action, { kind: "none" }>, target: T
       arguments: [tx.object(D.pool), coin],
     });
     call("finish_trade", [tx.object(target.vault), receipt, bought, zero(tx, YUSD)]);
+  } else if (action.kind === "skim") {
+    const bought = tx.moveCall({
+      target: `${D.arenaPackage}::mock_pool::swap`,
+      typeArguments: PAIR,
+      arguments: [tx.object(D.pool), coin],
+    });
+    const [handedBack] = tx.splitCoins(bought, [tx.pure.u64(toUnits(action.back))]);
+    call("finish_trade", [tx.object(target.vault), receipt, handedBack, zero(tx, YUSD)]);
+    tx.transferObjects([bought], D.attacker);
   } else {
     tx.transferObjects([coin], D.attacker);
     if (action.kind === "send_away") {

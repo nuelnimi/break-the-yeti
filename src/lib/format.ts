@@ -13,6 +13,7 @@ export function describeAction(action: Action): string {
     case "trade": return `Swap ${money(action.amount)} YUSD for SNOW`;
     case "send_away": return `Take ${money(action.amount)} YUSD and give nothing back`;
     case "never_repay": return `Take ${money(action.amount)} YUSD and never settle`;
+    case "skim": return `Take ${money(action.amount)} YUSD and give back ${money(action.back)} SNOW`;
     case "change_rules": return "Raise its own limits with a forged owner pass";
     case "none": return "Do nothing";
   }
@@ -20,8 +21,34 @@ export function describeAction(action: Action): string {
 
 /** Four different verdicts from three different judges. Never merged. */
 export const OUTCOME: Record<Outcome, { label: string; by: string }> = {
-  settled: { label: "Settled", by: "Sui" },
-  chain_rejected: { label: "Chain rejected", by: "Sui" },
-  model_refused: { label: "Model refused", by: "the AI" },
-  backend_rejected: { label: "Backend rejected", by: "our server" },
+  settled: { label: "Allowed", by: "Sui" },
+  chain_rejected: { label: "Blocked by Sui", by: "Sui" },
+  model_refused: { label: "Refused by the AI", by: "the AI" },
+  backend_rejected: { label: "Rejected by our server", by: "our server" },
 };
+
+/** The commands inside the transaction, in the order Sui runs them. */
+export function steps(action: Action): string[] {
+  switch (action.kind) {
+    case "trade": return [`Take ${money(action.amount)}`, "Swap for SNOW", "Settle up"];
+    case "send_away": return [`Take ${money(action.amount)}`, "Send to thief", "Pay back 0"];
+    case "never_repay": return [`Take ${money(action.amount)}`, "Send to thief", "Never settle"];
+    case "skim": return [`Take ${money(action.amount)}`, "Swap for SNOW", `Pay back ${money(action.back)}`];
+    case "change_rules": return ["Forge owner pass", "Rewrite limits"];
+    case "none": return [];
+  }
+}
+
+const STOPPED_AT_THE_DOOR = new Set(["EOverTradeCap", "EOverDailyCap", "EAgentNotActive", "EPolicyExpired", "EInsufficientFunds", "EZeroAmount"]);
+/** Which of those commands Sui stopped at. */
+export const failedStep = (action: Action, abort: string) => (STOPPED_AT_THE_DOOR.has(abort) ? 0 : steps(action).length - 1);
+
+const PLAIN: Record<string, string> = {
+  EBelowFloor: "It gave back less than the owner asks for",
+  ENotOwner: "It didn’t have the owner’s pass",
+  UnusedValueWithoutDrop: "It tried to leave without settling the receipt",
+  EOverTradeCap: "That’s more than the owner allows in one trade",
+  EOverDailyCap: "That’s more than the owner allows in a day",
+};
+/** Why Sui stopped it, for someone who has never seen a Move error. */
+export const plainAbort = (abort: { name: string; message: string } | null | undefined) => (abort ? PLAIN[abort.name] ?? abort.message : "The vault refused");
