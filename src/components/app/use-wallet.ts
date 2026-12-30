@@ -68,10 +68,22 @@ function practiceWallet(): Session {
   };
 }
 
+const BLOCKED = /failed to open new window|popup.*block/i, SHUT = /closed the wallet window|window.*closed/i, NO = /reject|denied|declin|cancel/i;
+/** Why a wallet didn't connect. Closing it, saying no and a blocked window are three different things. */
+export function connectTrouble(error: unknown, name: string): string {
+  const m = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);
+  if (BLOCKED.test(m)) return `Your browser blocked the ${name} window. Allow pop-ups for this site, then try again.`;
+  if (SHUT.test(m)) return `The ${name} window closed before it finished. Nothing changed.`;
+  if (NO.test(m)) return `${name} wasn’t given permission. Nothing changed.`;
+  return trouble(error);
+}
+
 /** What went wrong, for someone who doesn't know what gas is. */
 export function trouble(error: unknown): string {
   const m = error instanceof Error ? error.message : String(error);
-  if (/reject|denied|cancel|closed|declin/i.test(m) && !/Sui cancel/i.test(m)) return "You cancelled it in your wallet.";
+  if (BLOCKED.test(m)) return "Your browser blocked the wallet window. Allow pop-ups for this site, then try again.";
+  if (SHUT.test(m)) return "The wallet window closed before you approved. Nothing changed.";
+  if (NO.test(m) && !/Sui cancel/i.test(m)) return "You said no in your wallet. Nothing changed.";
   if (/insufficient|no valid gas|not enough|unable to perform gas|gas selection/i.test(m)) return "This wallet needs a little more testnet SUI.";
   if (/fetch|network|timeout|unavailable/i.test(m)) return "Sui testnet didn’t answer. Try again.";
   return m.length > 160 ? `${m.slice(0, 160)}…` : m;
