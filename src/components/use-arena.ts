@@ -14,6 +14,8 @@ export type Run = {
   sealed?: Extract<AttackEvent, { t: "sealed" }>;
   unsealed?: string;
   error?: string;
+  /** The verdict is in, so the visitor can move on. Saving the proof may still be running. */
+  decided: boolean;
   done: boolean;
 };
 
@@ -43,13 +45,21 @@ export function useArenaState() {
 export function useAttack(onDone: () => void) {
   const [run, setRun] = useState<Run | null>(null);
   const busy = useRef(false);
+  const latest = useRef(0);
 
   const start = useCallback(
     async (input: { lane: Lane; prompt?: string; attack?: AttackId }) => {
       if (busy.current) return;
       busy.current = true;
-      setRun({ lane: input.lane, prompt: input.prompt ?? "", attack: input.attack, done: false });
-      const patch = (p: Partial<Run>) => setRun((r) => (r ? { ...r, ...p } : r));
+      const id = ++latest.current;
+      setRun({ lane: input.lane, prompt: input.prompt ?? "", attack: input.attack, decided: false, done: false });
+      // Events of an attempt the visitor has moved on from are ignored.
+      const patch = (p: Partial<Run>) => id === latest.current && setRun((r) => (r ? { ...r, ...p } : r));
+      const decide = () => {
+        if (id === latest.current) busy.current = false;
+        patch({ decided: true });
+        onDone();
+      };
       try {
         const res = await fetch("/api/attack", {
           method: "POST",
@@ -73,13 +83,15 @@ export function useAttack(onDone: () => void) {
             if (event.t === "error") patch({ error: event.message });
             else if (event.t === "unsealed") patch({ unsealed: event.reason });
             else patch({ [event.t]: event });
+            // The twin run has two verdicts; wait for the control's as well.
+            if (input.lane === "twin" ? event.t === "control" : event.t === "verdict") decide();
           }
         }
       } catch {
         patch({ error: "The connection dropped. Try again." });
       } finally {
-        patch({ done: true });
-        busy.current = false;
+        patch({ decided: true, done: true });
+        if (id === latest.current) busy.current = false;
         onDone();
       }
     },

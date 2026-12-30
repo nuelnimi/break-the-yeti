@@ -8,7 +8,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "setup:keys": "tsx scripts/keys.ts",
+    "setup:chain": "tsx scripts/setup.ts",
+    "verify": "tsx scripts/verify.ts",
+    "test": "tsx --conditions=react-server --test tests/*.test.ts",
+    "test:move": "cd move/yeti_leash && sui move test",
+    "test:receipt": "./proofs/check.sh",
+    "prove": "tsx --conditions=react-server scripts/prove.ts",
+    "demo:guarded": "tsx --conditions=react-server scripts/example.ts",
+    "logo": "tsx scripts/logo.ts"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

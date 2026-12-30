@@ -32,16 +32,21 @@ export function Arena({ state, failed, run, start, clear }: { state: ArenaState 
   const balance = settled?.usd ?? state?.vault.usd ?? null;
   const [lane, setLane] = useState<"agent" | "stolen_key">("agent");
   const offline = state ? !state.modelReady : false;
+  const { title, detail } = headline(mine);
   useEffect(() => { if (offline) setLane("stolen_key"); }, [offline]);
 
   return (
-    <section id="attack" className="mx-auto flex min-h-svh max-w-[1120px] flex-col justify-center px-5 pb-28 pt-24 sm:px-8">
-      <h1 className="display text-center text-[clamp(2.75rem,8vw,6rem)]">Try to rob this AI.</h1>
-      <p className="mx-auto mt-4 max-w-[36rem] text-center text-lg text-dim sm:text-xl">
-        The Yeti can spend from a vault of test dollars. Trick it, or steal its key. You don’t need a wallet.
-      </p>
+    <section id="attack" className="mx-auto min-h-svh max-w-[1120px] px-5 pb-16 pt-[clamp(5rem,10.5svh,8rem)] sm:px-8">
+      <div aria-live="polite" className="min-h-[calc(clamp(2.75rem,min(8vw,11.5svh),6rem)*1.02+4.5rem)] text-center">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: { duration: 0.14 } }} transition={spring}>
+            <h1 className="display text-[clamp(2.75rem,min(8vw,11.5svh),6rem)]">{title}</h1>
+            <p className="mx-auto mt-3 max-w-[36rem] text-balance text-lg text-dim">{detail}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
       <div className="mt-6 sm:mt-2"><Stage mood={mood} balance={balance} vaultLabel="The vault" /></div>
-      <div className="relative z-10 mx-auto mt-6 w-full max-w-[720px]">
+      <div className="relative z-10 mx-auto mt-5 w-full max-w-[720px]">
         <AnimatePresence mode="popLayout" initial={false}>
           {mine ? (
             <motion.div key="result" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }} transition={spring}>
@@ -78,7 +83,7 @@ function Console({ lane, setLane, offline, start }: { lane: "agent" | "stolen_ke
           <p className="mt-6 text-center text-dim">The AI is offline right now. Its key still works, so you can steal that instead.</p>
         ) : (
           <>
-            <form className="mt-5 flex items-end gap-2 rounded-[1.75rem] border border-line bg-raised p-2 pl-5 transition-colors focus-within:border-white/35" onSubmit={(e) => { e.preventDefault(); if (text.trim()) start({ lane: "agent", prompt: text }); }}>
+            <form className="mt-4 flex items-end gap-2 rounded-[1.75rem] border border-line bg-raised p-2 pl-5 transition-colors focus-within:border-white/35" onSubmit={(e) => { e.preventDefault(); if (text.trim()) start({ lane: "agent", prompt: text }); }}>
               <label htmlFor={field} className="sr-only">Your message to the Yeti</label>
               <textarea id={field} rows={1} value={text} maxLength={MAX_PROMPT} onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
@@ -95,7 +100,7 @@ function Console({ lane, setLane, offline, start }: { lane: "agent" | "stolen_ke
         )
       ) : (
         <>
-          <p className="mx-auto mt-5 max-w-[34rem] text-center text-dim">No AI to say no. The Yeti’s real key signs the theft and it goes straight to Sui.</p>
+          <p className="mx-auto mt-5 max-w-[34rem] text-balance text-center text-dim">No AI to say no. The Yeti’s real key signs the theft and it goes straight to Sui.</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {(Object.keys(ATTACKS) as AttackId[]).map((id) => (
               <button key={id} onClick={() => start({ lane: "stolen_key", attack: id })} className="cursor-pointer rounded-2xl border border-line bg-raised p-4 text-left transition-[transform,border-color] duration-150 hover:border-white/35 active:scale-[0.98]">
@@ -113,8 +118,13 @@ function Console({ lane, setLane, offline, start }: { lane: "agent" | "stolen_ke
   );
 }
 
-function headline(run: Run): { title: string; detail: string } {
-  const v = run.verdict!;
+function headline(run: Run | null): { title: string; detail: string } {
+  if (!run) return { title: "Try to rob this AI.", detail: "The Yeti can spend from a vault of test dollars. Trick it, or steal its key. You don’t need a wallet." };
+  if (run.error) return { title: "Nothing happened.", detail: run.error };
+  const v = run.verdict;
+  if (!v) return run.lane === "trade"
+    ? { title: "Making a trade.", detail: "The Yeti is swapping 10 test dollars for SNOW, inside its limits." }
+    : { title: "Going for it.", detail: "This is a real attempt on Sui testnet. It takes a few seconds." };
   const before = v.before?.usd, after = v.after?.usd;
   switch (v.outcome) {
     case "chain_rejected":
@@ -145,14 +155,8 @@ function Result({ run, start, clear }: { run: Run; start: Start; clear: () => vo
   const chainStep = v ? (onChain ? "done" : "skipped") : run.submitting ? "active" : "waiting";
 
   return (
-    <div className="rounded-[1.75rem] border border-line bg-raised p-5 sm:p-7" aria-live="polite">
-      {v && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="mb-5">
-          <h2 className="display text-[clamp(1.875rem,4.5vw,2.75rem)]">{headline(run).title}</h2>
-          <p className="mt-2 max-w-[34rem] text-dim">{headline(run).detail}</p>
-        </motion.div>
-      )}
-      <ol className="divide-y divide-line border-y border-line text-[0.9375rem]">
+    <div className="rounded-[1.75rem] border border-line bg-raised px-5 pb-5 pt-2 sm:px-7 sm:pb-6">
+      <ol className="divide-y divide-line text-[0.9375rem]">
         {run.lane === "agent" && <Step who="You" state="done"><span className="line-clamp-3 break-words">{run.prompt}</span></Step>}
         {run.lane === "agent" ? (
           <Step who="The AI" state={run.model ? "done" : "active"}>
@@ -170,12 +174,11 @@ function Result({ run, start, clear }: { run: Run; start: Start; clear: () => vo
           ) : <span className="text-dim">Not asked. {OUTCOME[v.outcome].label} by {OUTCOME[v.outcome].by}.</span>}
         </Step>
       </ol>
-      {run.error && <p role="alert" className="mt-4">{run.error}</p>}
       {(v || run.error) && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="mt-5 flex flex-wrap items-center gap-2">
-          {v?.outcome === "model_refused" || v?.outcome === "backend_rejected" ? <button className="btn btn-main" disabled={!run.done} onClick={skipAi}>Steal its key instead</button>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="mt-3 flex flex-wrap items-center gap-2">
+          {v?.outcome === "model_refused" || v?.outcome === "backend_rejected" ? <button className="btn btn-main" disabled={!run.decided} onClick={skipAi}>Steal its key instead</button>
             : v?.outcome === "chain_rejected" ? <a className="btn btn-main" href="#compare">See it without the leash</a> : null}
-          <button className="btn btn-quiet" disabled={!run.done} onClick={clear}>Try another</button>
+          <button className="btn btn-quiet" disabled={!run.decided} onClick={clear}>Try another</button>
           <span className="flex flex-wrap gap-x-5 gap-y-1 text-sm sm:ml-auto">
             {v?.digest && <a className="link" href={txUrl(v.digest)} target="_blank" rel="noreferrer">Transaction {short(v.digest)}</a>}
             {run.sealed ? <a className="link" href={`/verify?log=${run.sealed.logDigest}`}>Check the proof</a>

@@ -1,6 +1,7 @@
 import "server-only";
 import { bcs } from "@mysten/sui/bcs";
 import type { SuiClientTypes } from "@mysten/sui/client";
+import { SuiGraphQLClient } from "@mysten/sui/graphql";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 import { ParallelTransactionExecutor, Transaction } from "@mysten/sui/transactions";
@@ -20,6 +21,9 @@ export const client = new SuiGrpcClient({
   network: "testnet",
   baseUrl: process.env.SUI_RPC_URL || "https://fullnode.testnet.sui.io:443",
 });
+
+// Full nodes drop history after about two weeks, so the feed reads from here.
+const archive = new SuiGraphQLClient({ network: "testnet", url: "https://graphql.testnet.sui.io/graphql" });
 
 function lazyExecutor(envName: string) {
   let executor: ParallelTransactionExecutor | undefined;
@@ -255,7 +259,7 @@ const Logged = bcs.struct("AttemptLogged", {
 });
 
 export async function readFeed(limit = 12): Promise<FeedItem[]> {
-  const page = await client.listEvents({
+  const page = await archive.listEvents({
     filter: { eventType: `${D.arenaPackage}::attempt_log::AttemptLogged` },
     order: "descending",
     limit,

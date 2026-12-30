@@ -14,7 +14,8 @@ export const viewport: Viewport = { themeColor: "#000000" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      {/* Browser extensions add attributes to body before React loads. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
