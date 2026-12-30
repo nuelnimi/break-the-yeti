@@ -2,6 +2,8 @@
 
 **Give an AI your money. Keep it on a leash.**
 
+**Try it live: [yeti-leash.feranmioladele04.workers.dev](https://yeti-leash.feranmioladele04.workers.dev)**
+
 <img src="public/site.jpg" alt="The site: a white Yeti on an orange leash, next to test money frozen in ice" width="900">
 
 AI agents now trade with real money, and to do it they hold a key to your wallet. One clever message or one stolen key, and all of it is gone. Yeti Leash keeps the money in a vault on Sui with rules the agent can't break.
